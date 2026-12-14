@@ -46,12 +46,20 @@
     ol li { margin-bottom: 12px; font-size: 15px; }
     ol li span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-3); }
     .foot { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--ink-3); }
+    .url { direction: ltr; text-align: right; font-size: 11.5px; color: var(--ink-3); }
     .sign { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--purple); }
     a { color: var(--purple); }
+    @page { size: A4; margin: 14mm 13mm; }
     @media print {
-        body { background: #fff; padding: 0; }
-        .sheet { box-shadow: none; border-radius: 0; padding: 0; max-width: none; }
-        .row { break-inside: avoid; }
+        html, body { background: #fff; margin: 0; padding: 0; }
+        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .sheet { box-shadow: none; border-radius: 0; padding: 0; margin: 0; max-width: none; }
+        .brand { width: 86px; }
+        h1 { font-size: 20px; margin-top: 12px; }
+        .legend, .row, ol li, .foot { break-inside: avoid; page-break-inside: avoid; }
+        h2 { break-after: avoid; page-break-after: avoid; }
+        .foot { break-before: avoid; }
+        .url { display: block; margin-top: 4px; }
     }
 </style>
 </head>
@@ -152,7 +160,8 @@
     </ol>
 
     <div class="foot">
-        الحاسبة نفسها: <a href="./">حاسبة الفعالية</a>. نسخة تجريبية، ما في شي بيتحفظ.
+        نسخة تجريبية، ما في شي بيتحفظ.
+        <span class="url">الحاسبة: kemooooooz.github.io/ionz-event-calculator</span>
         <span class="sign">محمد كمال</span>
     </div>
 </div>
