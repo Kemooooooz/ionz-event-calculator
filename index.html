@@ -35,20 +35,20 @@
         <div class="hero" id="hero">
             <span class="hero-label">يفضل ليك من الفعالية</span>
             <div class="hero-value" id="netWrap">
-                <span class="num" id="net">0</span>
-                <span class="hero-cur">دولار</span>
+                <span class="num" id="net">—</span>
+                <span class="hero-cur" id="heroCur" hidden>دولار</span>
             </div>
             <span class="hero-sub" id="perTicket"></span>
 
             <div class="hero-stats">
                 <div class="stat">
                     <span class="stat-label">نقطة التعادل</span>
-                    <span class="stat-value"><span class="num" id="beTickets">0</span> تذكرة</span>
+                    <span class="stat-value"><span class="num" id="beTickets">—</span> <span id="beUnit" hidden>تذكرة</span></span>
                     <span class="stat-sub" id="beSub"></span>
                 </div>
                 <div class="stat">
                     <span class="stat-label">أقل سعر تذكرة</span>
-                    <span class="stat-value"><span class="num" id="bePrice">0</span></span>
+                    <span class="stat-value"><span class="num" id="bePrice">—</span></span>
                     <span class="stat-sub" id="bePriceSub"></span>
                 </div>
             </div>
@@ -63,27 +63,27 @@
             <label class="field">
                 <span class="field-label">سعر التذكرة</span>
                 <span class="field-box">
-                    <input id="price" type="number" inputmode="decimal" min="0" step="0.5" value="20" aria-label="سعر التذكرة بالدولار">
+                    <input id="price" type="number" inputmode="decimal" min="0" step="0.5" value="" placeholder="20" aria-label="سعر التذكرة بالدولار">
                 </span>
             </label>
             <label class="field">
                 <span class="field-label">الكراسي المتاحة</span>
                 <span class="field-box">
-                    <input id="seats" type="number" inputmode="numeric" min="0" step="1" value="30" aria-label="عدد الكراسي المتاحة">
+                    <input id="seats" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="30" aria-label="عدد الكراسي المتاحة">
                     <span class="unit">كرسي</span>
                 </span>
             </label>
             <label class="field">
                 <span class="field-label">التذاكر المتوقع بيعها</span>
                 <span class="field-box">
-                    <input id="sold" type="number" inputmode="numeric" min="0" step="1" value="24" aria-label="عدد التذاكر المتوقع بيعها">
+                    <input id="sold" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="24" aria-label="عدد التذاكر المتوقع بيعها">
                     <span class="unit">تذكرة</span>
                 </span>
             </label>
             <label class="field">
                 <span class="field-label">الـPV للتذكرة</span>
                 <span class="field-box">
-                    <input id="pv" type="number" inputmode="decimal" min="0" step="0.5" value="2" aria-label="الـPV لكل تذكرة">
+                    <input id="pv" type="number" inputmode="decimal" min="0" step="0.5" value="" placeholder="2" aria-label="الـPV لكل تذكرة">
                     <span class="unit">نقطة</span>
                 </span>
             </label>
@@ -94,7 +94,7 @@
         <button type="button" class="acc-head" id="expHead" aria-expanded="true" aria-controls="expBody">
             <span class="section-title acc-title">منصرفات</span>
             <span class="acc-sum">
-                <b class="acc-total" id="expHeadTotal">$0</b>
+                <b class="acc-total" id="expHeadTotal">—</b>
                 <span class="acc-caret" aria-hidden="true"></span>
             </span>
         </button>
@@ -104,7 +104,7 @@
                 <label class="field">
                     <span class="field-label">إجمالي المنصرفات</span>
                     <span class="field-box">
-                        <input id="expTotalInput" type="number" inputmode="decimal" min="0" step="10" value="0" aria-label="إجمالي المنصرفات بالدولار">
+                        <input id="expTotalInput" type="number" inputmode="decimal" min="0" step="10" value="" placeholder="0" aria-label="إجمالي المنصرفات بالدولار">
                     </span>
                 </label>
             </div>
@@ -267,7 +267,7 @@
 
 <div class="dock" id="dock" aria-hidden="true">
     <span class="dock-label">يفضل ليك</span>
-    <span class="dock-value"><span class="num" id="dockNet">0</span> <span class="dock-cur">دولار</span></span>
+    <span class="dock-value"><span class="num" id="dockNet">—</span> <span class="dock-cur" id="dockCur" hidden>دولار</span></span>
     <span class="dock-sub" id="dockSub"></span>
 </div>
 
