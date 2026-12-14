@@ -647,3 +647,9 @@ li { margin-bottom: 6px; font-size: var(--t-meta); line-height: 1.7; color: var(
 @media (prefers-reduced-motion: reduce) {
     .acc-body, .acc-caret { transition: none; }
 }
+
+/* Empty fields read as empty, not as zero */
+input::placeholder { color: var(--ink-3); opacity: .55; }
+
+/* Blank state: the dash is a placeholder, not a giant rule */
+.hero.is-blank .num { font-size: 40px; line-height: 1.3; opacity: .7; letter-spacing: 0; }
