@@ -70,13 +70,18 @@
 
     <section class="step">
         <h2 class="step-title"><span class="step-n">٣</span> منصرفات</h2>
-        <p class="hint">دي مصاريفك انت. الـPV والـ5% حق المنصة، وبتتحسب لوحدها تحت.</p>
-        <div class="inputs" id="expenseMain"></div>
-        <details class="more">
-            <summary>بنود إضافية (اختيارية)</summary>
-            <div class="inputs" id="expenseExtra"></div>
-        </details>
-        <p class="sum-line">مجموع المنصرفات <span class="num" id="expTotal">0</span> دولار</p>
+        <p class="hint">حط الإجمالي على طول، أو فصّل البنود تحت والإجمالي بيتظبط لوحده. دي مصاريفك انت، مش حق المنصة.</p>
+        <div class="inputs">
+            <label class="field">
+                <span class="field-label">إجمالي المنصرفات</span>
+                <span class="field-box">
+                    <input id="expTotalInput" type="number" inputmode="decimal" min="0" step="10" value="0" aria-label="إجمالي المنصرفات بالدولار">
+                    <span class="unit">دولار</span>
+                </span>
+            </label>
+        </div>
+        <div class="inputs" id="expenseList"></div>
+        <button type="button" class="add-row" id="addExpense">+ ضيف منصرف</button>
     </section>
 
     <section class="step">
