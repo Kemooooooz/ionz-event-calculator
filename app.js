@@ -37,9 +37,6 @@
         seats: document.getElementById('seats'),
         sold: document.getElementById('sold'),
         pv: document.getElementById('pv'),
-        refund: document.getElementById('refund'),
-        reverses: document.getElementById('reverses'),
-        refundHint: document.getElementById('refundHint'),
         net: document.getElementById('net'),
         netWrap: document.getElementById('netWrap'),
         perTicket: document.getElementById('perTicket'),
@@ -149,23 +146,11 @@
         var seats = num(el.seats);
         var sold = num(el.sold);
         var pv = num(el.pv);
-        var refundRate = Math.min(num(el.refund), 100) / 100;
-        var reverses = el.reverses.checked;
         var spent = spentTotal();
 
-        var refunded = sold * refundRate;
-        var paid = sold - refunded;
-        var salesBefore = sold * price;
-        var sales = paid * price;
-
-        var pvCost, fee;
-        if (reverses) {
-            pvCost = pv * PV_PRICE * paid;
-            fee = FEE * sales;
-        } else {
-            pvCost = pv * PV_PRICE * sold;
-            fee = FEE * salesBefore;
-        }
+        var sales = sold * price;
+        var pvCost = pv * PV_PRICE * sold;
+        var fee = FEE * sales;
 
         var platform = pvCost + fee;
         var net = sales - platform - spent;
@@ -183,9 +168,7 @@
             : 'حدد عدد التذاكر المتوقع بيعها';
 
         el.gross.textContent = money(sales);
-        el.grossSub.textContent = refunded > 0
-            ? 'قبل الاسترداد ' + money(salesBefore) + '، و' + money(refunded) + ' تذكرة اتردت'
-            : sold + ' تذكرة × ' + money(price) + ' دولار';
+        el.grossSub.textContent = sold + ' تذكرة × ' + money(price) + ' دولار';
 
         el.platform.textContent = money(platform);
         el.platformSub.textContent = 'PV ' + money(pvCost) + ' + 5% ' + money(fee);
@@ -250,16 +233,6 @@
         el.lgNet.textContent = money(net);
     }
 
-    function refundHint() {
-        var price = num(el.price);
-        var pv = num(el.pv);
-        var reverses = el.reverses.checked;
-        var lost = reverses ? price : price + pv * PV_PRICE + price * FEE;
-        el.refundHint.textContent = reverses
-            ? 'التذكرة المستردة بتكلفك ' + money(lost) + ' دولار: سعرها بس، لأن المنصة بترجع حقها.'
-            : 'التذكرة المستردة بتكلفك ' + money(lost) + ' دولار: سعرها + الـPV + الـ5% اللي عليها، والكرسي بيروح.';
-    }
-
     Array.prototype.forEach.call(document.querySelectorAll('.type'), function (button) {
         button.addEventListener('click', function () {
             type = button.getAttribute('data-type');
@@ -295,21 +268,14 @@
         compute();
     });
 
-    [el.price, el.seats, el.sold, el.pv, el.refund].forEach(function (input) {
+    [el.price, el.seats, el.sold, el.pv].forEach(function (input) {
         input.addEventListener('input', function () {
             compute();
-            refundHint();
         });
-    });
-
-    el.reverses.addEventListener('change', function () {
-        compute();
-        refundHint();
     });
 
     el.typeHint.textContent = TYPES[type];
     renderExpenses(false);
     syncTotalInput();
     compute();
-    refundHint();
 })();
