@@ -27,9 +27,11 @@
     });
 
     var type = 'inperson';
+    var shownNet = null;
 
     var el = {
         typeHint: document.getElementById('typeHint'),
+        hero: document.getElementById('hero'),
         expenseList: document.getElementById('expenseList'),
         addExpense: document.getElementById('addExpense'),
         expTotalInput: document.getElementById('expTotalInput'),
@@ -58,9 +60,12 @@
         bePriceSub: document.getElementById('bePriceSub'),
         perSeat: document.getElementById('perSeat'),
         perSeatSub: document.getElementById('perSeatSub'),
+        dock: document.getElementById('dock'),
         dockNet: document.getElementById('dockNet'),
         dockSub: document.getElementById('dockSub')
     };
+
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function num(input) {
         var value = parseFloat(input.value);
@@ -74,6 +79,27 @@
 
     function pct(value) {
         return (Math.round(value * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 });
+    }
+
+    function tween(node, from, to, duration) {
+        if (calm || from === to) {
+            node.textContent = money(to);
+            return;
+        }
+        var start = performance.now();
+        if (node._raf) cancelAnimationFrame(node._raf);
+        function frame(now) {
+            var t = Math.min(1, (now - start) / duration);
+            var eased = 1 - Math.pow(1 - t, 3);
+            node.textContent = money(from + (to - from) * eased);
+            if (t < 1) {
+                node._raf = requestAnimationFrame(frame);
+            } else {
+                node._raf = null;
+                node.textContent = money(to);
+            }
+        }
+        node._raf = requestAnimationFrame(frame);
     }
 
     function sumRows() {
@@ -95,11 +121,10 @@
         var rows = spend[type].rows;
 
         el.expenseList.innerHTML = rows.map(function (row, index) {
-            return '<div class="exp-row">' +
+            return '<div class="exp-row" style="animation-delay:' + (index * 40) + 'ms">' +
                 '<input class="exp-name" type="text" value="' + row.name.replace(/"/g, '&quot;') + '" data-name="' + index + '" placeholder="اسم المنصرف" aria-label="اسم المنصرف">' +
                 '<span class="field-box exp-amount-box">' +
                 '<input type="number" inputmode="decimal" min="0" step="5" value="' + (row.amount || 0) + '" data-amount="' + index + '" aria-label="مبلغ المنصرف">' +
-                '<span class="unit">دولار</span>' +
                 '</span>' +
                 '<button type="button" class="exp-del" data-del="' + index + '" aria-label="امسح ' + row.name.replace(/"/g, '') + '">&times;</button>' +
                 '</div>';
@@ -151,7 +176,6 @@
         var sales = sold * price;
         var pvCost = pv * PV_PRICE * sold;
         var fee = FEE * sales;
-
         var platform = pvCost + fee;
         var net = sales - platform - spent;
         var perSeat = sold > 0 ? net / sold : 0;
@@ -161,8 +185,21 @@
         var beTickets = unit > 0 ? Math.ceil(spent / unit) : Infinity;
         var bePrice = sold > 0 ? (spent + sold * pv * PV_PRICE) / (sold * (1 - FEE)) : null;
 
-        el.net.textContent = money(net);
-        el.netWrap.className = net < 0 ? 'hero-value negative' : 'hero-value';
+        if (shownNet === null) {
+            el.net.textContent = money(net);
+            el.dockNet.textContent = money(net);
+        } else {
+            tween(el.net, shownNet, net, 420);
+            tween(el.dockNet, shownNet, net, 420);
+            el.dock.className = net < 0 ? 'dock bump' : 'dock bump';
+            window.clearTimeout(el.dock._t);
+            el.dock._t = window.setTimeout(function () { el.dock.className = 'dock'; }, 220);
+        }
+        shownNet = net;
+
+        el.hero.className = net < 0 ? 'hero is-negative' : 'hero';
+        el.netWrap.className = 'hero-value';
+
         el.perTicket.textContent = sold > 0
             ? money(perSeat) + ' دولار للتذكرة، و' + pct(margin) + '% هامش'
             : 'حدد عدد التذاكر المتوقع بيعها';
@@ -185,14 +222,14 @@
         el.beTickets.textContent = isFinite(beTickets) ? beTickets : '—';
         el.beSub.textContent = isFinite(beTickets)
             ? (beTickets <= seats
-                ? 'من أصل ' + seats + ' كرسي، وانت متوقع ' + sold
+                ? 'من أصل ' + seats + ' كرسي'
                 : 'أكتر من الـ' + seats + ' كرسي المتاحين')
-            : 'التذكرة ما بتغطي الـPV والـ5%';
+            : 'التذكرة ما بتغطي حق المنصة';
 
         el.bePrice.textContent = bePrice === null ? '—' : money(bePrice);
         el.bePriceSub.textContent = bePrice === null
             ? 'حدد عدد التذاكر الأول'
-            : 'عند ' + sold + ' تذكرة، عشان تغطي المنصرفات';
+            : 'عند ' + sold + ' تذكرة';
 
         el.perSeat.textContent = money(perSeat);
         el.perSeatSub.textContent = 'صافي كل تذكرة بعد كل شي';
@@ -209,11 +246,15 @@
         } else if (isFinite(beTickets) && beTickets > seats) {
             warn = 'نقطة التعادل ' + beTickets + ' تذكرة، وده أكتر من الكراسي المتاحة (' + seats + ').';
         }
+        var changed = el.warn.textContent !== warn;
         el.warn.textContent = warn;
         el.warn.hidden = warn === '';
+        if (changed && warn) {
+            el.warn.style.animation = 'none';
+            void el.warn.offsetWidth;
+            el.warn.style.animation = '';
+        }
 
-        el.dockNet.textContent = money(net);
-        el.dockNet.parentNode.className = net < 0 ? 'dock-value negative' : 'dock-value';
         el.dockSub.textContent = isFinite(beTickets) ? 'التعادل ' + beTickets + ' تذكرة' : '';
     }
 
@@ -233,15 +274,28 @@
         el.lgNet.textContent = money(net);
     }
 
+    function setTeach(text) {
+        if (calm) {
+            el.typeHint.textContent = text;
+            return;
+        }
+        el.typeHint.classList.add('is-swapping');
+        window.setTimeout(function () {
+            el.typeHint.textContent = text;
+            el.typeHint.classList.remove('is-swapping');
+        }, 150);
+    }
+
     Array.prototype.forEach.call(document.querySelectorAll('.type'), function (button) {
         button.addEventListener('click', function () {
+            if (button.getAttribute('data-type') === type) return;
             type = button.getAttribute('data-type');
             Array.prototype.forEach.call(document.querySelectorAll('.type'), function (other) {
                 var on = other === button;
                 other.className = on ? 'type is-on' : 'type';
                 other.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
-            el.typeHint.textContent = TYPES[type];
+            setTeach(TYPES[type]);
             renderExpenses(false);
             syncTotalInput();
             compute();
@@ -269,9 +323,7 @@
     });
 
     [el.price, el.seats, el.sold, el.pv].forEach(function (input) {
-        input.addEventListener('input', function () {
-            compute();
-        });
+        input.addEventListener('input', compute);
     });
 
     el.typeHint.textContent = TYPES[type];
