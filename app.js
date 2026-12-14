@@ -10,10 +10,11 @@
         hybrid: 'الهجين بيدفع مرتين: قاعة وحضور، وبث وتصوير. احسب الاتنين.'
     };
 
+    // Nothing is pre-filled: every event starts with no expense lines at all.
     var STARTERS = {
-        inperson: [{ name: 'قاعة / إيجار', amount: 150 }, { name: 'إعاشة وضيافة', amount: 80 }],
+        inperson: [],
         online: [],
-        hybrid: [{ name: 'قاعة / إيجار', amount: 150 }, { name: 'بث وتصوير', amount: 120 }]
+        hybrid: []
     };
 
     // Each type keeps its own rows, plus whether the owner typed the total himself.
@@ -38,6 +39,9 @@
         expHead: document.getElementById('expHead'),
         expBody: document.getElementById('expBody'),
         expHeadTotal: document.getElementById('expHeadTotal'),
+        heroCur: document.getElementById('heroCur'),
+        beUnit: document.getElementById('beUnit'),
+        dockCur: document.getElementById('dockCur'),
         sheetHead: document.getElementById('sheetHead'),
         sheetBody: document.getElementById('sheetBody'),
         price: document.getElementById('price'),
@@ -119,7 +123,14 @@
     }
 
     function syncTotalInput() {
-        el.expTotalInput.value = spend[type].manual ? spend[type].total : Math.round(sumRows() * 100) / 100;
+        var rows = spend[type].rows;
+        if (spend[type].manual) {
+            el.expTotalInput.value = spend[type].total;
+        } else if (rows.length) {
+            el.expTotalInput.value = Math.round(sumRows() * 100) / 100;
+        } else {
+            el.expTotalInput.value = '';
+        }
     }
 
     // A block that can be empty closes; its header keeps the number in view.
@@ -203,6 +214,48 @@
         var beTickets = unit > 0 ? Math.ceil(spent / unit) : Infinity;
         var bePrice = sold > 0 ? (spent + sold * pv * PV_PRICE) / (sold * (1 - FEE)) : null;
 
+        var hasExpenses = spend[type].manual || spend[type].rows.length > 0;
+        var ready = price > 0 && sold > 0;
+
+        if (!ready) {
+            // Blank page: show dashes and a prompt, never a zero and never a warning.
+            shownNet = null;
+            el.net.textContent = '—';
+            el.dockNet.textContent = '—';
+            el.heroCur.hidden = true;
+            el.dockCur.hidden = true;
+            el.beUnit.hidden = true;
+            el.hero.className = 'hero is-blank';
+            el.netWrap.className = 'hero-value';
+            el.perTicket.textContent = price > 0
+                ? 'حط عدد التذاكر المتوقع بيعها'
+                : (sold > 0 ? 'حط سعر التذكرة' : 'حط سعر التذكرة وعدد التذاكر المتوقع بيعها');
+            el.gross.textContent = '—';
+            el.grossSub.textContent = '';
+            el.platform.textContent = '—';
+            el.platformSub.textContent = '';
+            el.expenses.textContent = hasExpenses ? money(spent) : '—';
+            el.expHeadTotal.textContent = hasExpenses ? '$' + money(spent) : '—';
+            el.expensesSub.textContent = hasExpenses
+                ? (spend[type].manual ? 'كتبت الإجمالي بنفسك، مش من البنود' : itemisedCount() + ' بنود انت كتبتها')
+                : 'ما حطيت منصرفات لسه';
+            el.perSeat.textContent = '—';
+            el.perSeatSub.textContent = '';
+            el.beTickets.textContent = '—';
+            el.beSub.textContent = price > 0 ? 'حدد عدد التذاكر الأول' : 'محتاج سعر التذكرة الأول';
+            el.bePrice.textContent = '—';
+            el.bePriceSub.textContent = 'حدد عدد التذاكر الأول';
+            el.dockSub.textContent = '';
+            el.warn.textContent = '';
+            el.warn.hidden = true;
+            el.barBox.hidden = true;
+            return;
+        }
+
+        el.heroCur.hidden = false;
+        el.dockCur.hidden = false;
+        el.beUnit.hidden = false;
+
         if (shownNet === null) {
             el.net.textContent = money(net);
             el.dockNet.textContent = money(net);
@@ -229,7 +282,7 @@
         el.platformSub.textContent = 'PV ' + money(pvCost) + ' + 5% ' + money(fee);
 
         el.expenses.textContent = money(spent);
-        el.expHeadTotal.textContent = '$' + money(spent);
+        el.expHeadTotal.textContent = hasExpenses ? '$' + money(spent) : '—';
         if (spent <= 0) {
             el.expensesSub.textContent = 'ما حطيت منصرفات لسه';
         } else if (spend[type].manual) {
