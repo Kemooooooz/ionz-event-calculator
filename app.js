@@ -12,7 +12,7 @@
 
     var STARTERS = {
         inperson: [{ name: 'قاعة / إيجار', amount: 150 }, { name: 'إعاشة وضيافة', amount: 80 }],
-        online: [{ name: 'اشتراك زوم / بث', amount: 60 }, { name: 'إعلانات', amount: 150 }],
+        online: [],
         hybrid: [{ name: 'قاعة / إيجار', amount: 150 }, { name: 'بث وتصوير', amount: 120 }]
     };
 
@@ -35,6 +35,11 @@
         expenseList: document.getElementById('expenseList'),
         addExpense: document.getElementById('addExpense'),
         expTotalInput: document.getElementById('expTotalInput'),
+        expHead: document.getElementById('expHead'),
+        expBody: document.getElementById('expBody'),
+        expHeadTotal: document.getElementById('expHeadTotal'),
+        sheetHead: document.getElementById('sheetHead'),
+        sheetBody: document.getElementById('sheetBody'),
         price: document.getElementById('price'),
         seats: document.getElementById('seats'),
         sold: document.getElementById('sold'),
@@ -115,6 +120,19 @@
 
     function syncTotalInput() {
         el.expTotalInput.value = spend[type].manual ? spend[type].total : Math.round(sumRows() * 100) / 100;
+    }
+
+    // A block that can be empty closes; its header keeps the number in view.
+    var openExp = { inperson: true, online: false, hybrid: true };
+    var sheetOpen = false;
+
+    function setOpen(head, body, open) {
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        body.className = open ? 'acc-body is-open' : 'acc-body';
+    }
+
+    function applyOpen() {
+        setOpen(el.expHead, el.expBody, openExp[type]);
     }
 
     function renderExpenses(focusLast) {
@@ -211,6 +229,7 @@
         el.platformSub.textContent = 'PV ' + money(pvCost) + ' + 5% ' + money(fee);
 
         el.expenses.textContent = money(spent);
+        el.expHeadTotal.textContent = '$' + money(spent);
         if (spent <= 0) {
             el.expensesSub.textContent = 'ما حطيت منصرفات لسه';
         } else if (spend[type].manual) {
@@ -296,10 +315,21 @@
                 other.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
             setTeach(TYPES[type]);
+            applyOpen();
             renderExpenses(false);
             syncTotalInput();
             compute();
         });
+    });
+
+    el.expHead.addEventListener('click', function () {
+        openExp[type] = !openExp[type];
+        applyOpen();
+    });
+
+    el.sheetHead.addEventListener('click', function () {
+        sheetOpen = !sheetOpen;
+        setOpen(el.sheetHead, el.sheetBody, sheetOpen);
     });
 
     el.addExpense.addEventListener('click', function () {
@@ -327,6 +357,8 @@
     });
 
     el.typeHint.textContent = TYPES[type];
+    applyOpen();
+    setOpen(el.sheetHead, el.sheetBody, sheetOpen);
     renderExpenses(false);
     syncTotalInput();
     compute();
