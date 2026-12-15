@@ -46,7 +46,6 @@
         sheetBody: document.getElementById('sheetBody'),
         price: document.getElementById('price'),
         seats: document.getElementById('seats'),
-        sold: document.getElementById('sold'),
         pv: document.getElementById('pv'),
         net: document.getElementById('net'),
         netWrap: document.getElementById('netWrap'),
@@ -197,25 +196,25 @@
 
     function compute() {
         var price = num(el.price);
+        // The available seats are the target: every seat counts as a ticket sold.
         var seats = num(el.seats);
-        var sold = num(el.sold);
         var pv = num(el.pv);
         var spent = spentTotal();
 
-        var sales = sold * price;
-        var pvCost = pv * PV_PRICE * sold;
+        var sales = seats * price;
+        var pvCost = pv * PV_PRICE * seats;
         var fee = FEE * sales;
         var platform = pvCost + fee;
         var net = sales - platform - spent;
-        var perSeat = sold > 0 ? net / sold : 0;
+        var perSeat = seats > 0 ? net / seats : 0;
         var margin = sales > 0 ? (net / sales) * 100 : 0;
 
         var unit = price * (1 - FEE) - pv * PV_PRICE;
         var beTickets = unit > 0 ? Math.ceil(spent / unit) : Infinity;
-        var bePrice = sold > 0 ? (spent + sold * pv * PV_PRICE) / (sold * (1 - FEE)) : null;
+        var bePrice = seats > 0 ? (spent + seats * pv * PV_PRICE) / (seats * (1 - FEE)) : null;
 
         var hasExpenses = spend[type].manual || spend[type].rows.length > 0;
-        var ready = price > 0 && sold > 0;
+        var ready = price > 0 && seats > 0;
 
         if (!ready) {
             // Blank page: show dashes and a prompt, never a zero and never a warning.
@@ -228,8 +227,8 @@
             el.hero.className = 'hero is-blank';
             el.netWrap.className = 'hero-value';
             el.perTicket.textContent = price > 0
-                ? 'حط عدد التذاكر المتوقع بيعها'
-                : (sold > 0 ? 'حط سعر التذكرة' : 'حط سعر التذكرة وعدد التذاكر المتوقع بيعها');
+                ? 'حط عدد الكراسي المتاحة'
+                : (seats > 0 ? 'حط سعر التذكرة' : 'حط سعر التذكرة وعدد الكراسي المتاحة');
             el.gross.textContent = '—';
             el.grossSub.textContent = '';
             el.platform.textContent = '—';
@@ -242,9 +241,9 @@
             el.perSeat.textContent = '—';
             el.perSeatSub.textContent = '';
             el.beTickets.textContent = '—';
-            el.beSub.textContent = price > 0 ? 'حدد عدد التذاكر الأول' : 'محتاج سعر التذكرة الأول';
+            el.beSub.textContent = price > 0 ? 'حدد عدد الكراسي الأول' : 'محتاج سعر التذكرة الأول';
             el.bePrice.textContent = '—';
-            el.bePriceSub.textContent = 'حدد عدد التذاكر الأول';
+            el.bePriceSub.textContent = 'حدد عدد الكراسي الأول';
             el.dockSub.textContent = '';
             el.warn.textContent = '';
             el.warn.hidden = true;
@@ -271,12 +270,12 @@
         el.hero.className = net < 0 ? 'hero is-negative' : 'hero';
         el.netWrap.className = 'hero-value';
 
-        el.perTicket.textContent = sold > 0
+        el.perTicket.textContent = seats > 0
             ? money(perSeat) + ' دولار للتذكرة، و' + pct(margin) + '% هامش'
-            : 'حدد عدد التذاكر المتوقع بيعها';
+            : 'حدد عدد الكراسي المتاحة';
 
         el.gross.textContent = money(sales);
-        el.grossSub.textContent = sold + ' تذكرة × ' + money(price) + ' دولار';
+        el.grossSub.textContent = seats + ' كرسي × ' + money(price) + ' دولار';
 
         el.platform.textContent = money(platform);
         el.platformSub.textContent = 'PV ' + money(pvCost) + ' + 5% ' + money(fee);
@@ -300,8 +299,8 @@
 
         el.bePrice.textContent = bePrice === null ? '—' : money(bePrice);
         el.bePriceSub.textContent = bePrice === null
-            ? 'حدد عدد التذاكر الأول'
-            : 'عند ' + sold + ' تذكرة';
+            ? 'حدد عدد الكراسي الأول'
+            : 'لو الكراسي كلها اتباعت (' + seats + ')';
 
         el.perSeat.textContent = money(perSeat);
         el.perSeatSub.textContent = 'صافي كل تذكرة بعد كل شي';
@@ -311,10 +310,8 @@
         var warn = '';
         if (unit <= 0) {
             warn = 'بعد الـPV والـ5% التذكرة ما بتغطي نفسها. زوّد السعر أو قلّل الـPV.';
-        } else if (sold > seats) {
-            warn = 'التذاكر المتوقعة (' + sold + ') أكتر من الكراسي المتاحة (' + seats + ').';
         } else if (net < 0) {
-            warn = 'الصافي سالب. لازم تبيع ' + beTickets + ' تذكرة عشان تغطي، وانت متوقع ' + sold + '.';
+            warn = 'الصافي سالب حتى لو بعت الكراسي كلها (' + seats + '). محتاج ' + beTickets + ' تذكرة عشان تغطي.';
         } else if (isFinite(beTickets) && beTickets > seats) {
             warn = 'نقطة التعادل ' + beTickets + ' تذكرة، وده أكتر من الكراسي المتاحة (' + seats + ').';
         }
@@ -405,7 +402,7 @@
         compute();
     });
 
-    [el.price, el.seats, el.sold, el.pv].forEach(function (input) {
+    [el.price, el.seats, el.pv].forEach(function (input) {
         input.addEventListener('input', compute);
     });
 
