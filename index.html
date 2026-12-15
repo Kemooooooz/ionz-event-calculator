@@ -64,6 +64,7 @@
 
     <section class="block">
         <h2 class="section-title">التذاكر</h2>
+        <p class="meta-line">الكراسي المتاحة هي الهدف: الحساب بيمشي على إنها كلها هتتباع.</p>
         <div class="fields">
             <label class="field">
                 <span class="field-label">سعر التذكرة</span>
@@ -76,13 +77,6 @@
                 <span class="field-box">
                     <input id="seats" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="30" aria-label="عدد الكراسي المتاحة">
                     <span class="unit">كرسي</span>
-                </span>
-            </label>
-            <label class="field">
-                <span class="field-label">التذاكر المتوقع بيعها</span>
-                <span class="field-box">
-                    <input id="sold" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="24" aria-label="عدد التذاكر المتوقع بيعها">
-                    <span class="unit">تذكرة</span>
                 </span>
             </label>
             <label class="field">
@@ -171,8 +165,7 @@
 
         <div class="legend">
             <span><b>P</b> سعر التذكرة</span>
-            <span><b>S</b> التذاكر المتوقع بيعها</span>
-            <span><b>C</b> الكراسي المتاحة</span>
+            <span><b>C</b> الكراسي المتاحة (وبتتحسب كلها كأنها اتباعت)</span>
             <span><b>V</b> الـPV للتذكرة</span>
             <span><b>E</b> منصرفاتك</span>
         </div>
@@ -180,15 +173,15 @@
         <div class="formulas">
             <div class="formula">
                 <span class="f-name">1. المبيعات</span>
-                <span class="f-words">سعر التذكرة × عدد التذاكر اللي اتباعت</span>
-                <span class="f-sym num">Gross = P × S</span>
+                <span class="f-words">سعر التذكرة × عدد الكراسي المتاحة</span>
+                <span class="f-sym num">Gross = P × C</span>
                 <span class="f-note">كل التذاكر بنفس السعر، وما فيش خصومات.</span>
             </div>
             <div class="formula">
                 <span class="f-name">2. الـPV الإجمالي</span>
-                <span class="f-words">الـPV للتذكرة × عدد التذاكر</span>
-                <span class="f-sym num">PV = V × S</span>
-                <span class="f-note">النقطة بدولار واحد، وبتتحسب على كل تذكرة اتباعت.</span>
+                <span class="f-words">الـPV للتذكرة × عدد الكراسي</span>
+                <span class="f-sym num">PV = V × C</span>
+                <span class="f-note">النقطة بدولار واحد، وبتتحسب على كل كرسي.</span>
             </div>
             <div class="formula">
                 <span class="f-name">3. رسوم المنصة</span>
@@ -216,9 +209,9 @@
             </div>
             <div class="formula">
                 <span class="f-name">7. صافي التذكرة</span>
-                <span class="f-words">الصافي ÷ عدد التذاكر</span>
-                <span class="f-sym num">Net / S</span>
-                <span class="f-note">لو عدد التذاكر صفر، مفيش رقم.</span>
+                <span class="f-words">الصافي ÷ عدد الكراسي</span>
+                <span class="f-sym num">Net / C</span>
+                <span class="f-note">لو عدد الكراسي صفر، مفيش رقم.</span>
             </div>
             <div class="formula">
                 <span class="f-name">8. الهامش</span>
@@ -234,9 +227,9 @@
             </div>
             <div class="formula">
                 <span class="f-name">10. أقل سعر تذكرة</span>
-                <span class="f-words">(منصرفاتك + الـPV الكلي) ÷ (عدد التذاكر بعد الـ5%)</span>
-                <span class="f-sym num">(E + V × S) / (0.95 × S)</span>
-                <span class="f-note">عند نفس عدد التذاكر المتوقع، ومش حاسبة استرداد.</span>
+                <span class="f-words">(منصرفاتك + الـPV الكلي) ÷ (عدد الكراسي بعد الـ5%)</span>
+                <span class="f-sym num">(E + V × C) / (0.95 × C)</span>
+                <span class="f-note">عند عدد الكراسي المتاحة، ومش حاسبة استرداد.</span>
             </div>
             <div class="formula">
                 <span class="f-name">11. شريط التوزيع</span>
