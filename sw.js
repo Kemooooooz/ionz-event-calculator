@@ -1,7 +1,7 @@
 /* حاسبة الفعاليات - service worker
    Offline-first: the app opens and works with no connection after the first visit. */
 
-const VERSION = 'ions-calc-v1';
+const VERSION = 'ions-calc-v2';
 const CACHE = VERSION;
 
 const PRECACHE = [
