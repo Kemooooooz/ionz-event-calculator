@@ -70,28 +70,27 @@
     <span class="cap">ENTERPRISE PORTAL</span>
 
     <h1>ورقة معادلات حاسبة الفعاليات</h1>
-    <p class="date">نسخة 14 ديسمبر 2026</p>
+    <p class="date">نسخة 15 ديسمبر 2026</p>
     <p class="lead">كل سطر هنا بيقول إيه اللي بيتحسب، وبأي رموز، وعلى أي افتراض. الحاسبة دي مش بتحسب استرداد: مفيش فيها أي قاعدة استرداد، وكل تذكرة محسوبة كأنها اتباعت. والتعامل مع الـPV والـ5% لو تذكرة اتردّت لسه مش متأكد منه، وهو واحد من سؤالي الشركة تحت. لو سطر غلط، قول عليه وخلاص.</p>
 
     <div class="legend">
         <span><b>P</b> سعر التذكرة</span>
-        <span><b>S</b> التذاكر المتوقع بيعها</span>
-        <span><b>C</b> الكراسي المتاحة</span>
+        <span><b>C</b> الكراسي المتاحة (وبتتحسب كلها كأنها اتباعت)</span>
         <span><b>V</b> الـPV للتذكرة</span>
         <span><b>E</b> منصرفاتك</span>
     </div>
 
     <div class="row">
         <span class="name">1. المبيعات</span>
-        <span class="words">سعر التذكرة × عدد التذاكر اللي اتباعت</span>
-        <span class="sym num">Gross = P × S</span>
+        <span class="words">سعر التذكرة × عدد الكراسي المتاحة</span>
+        <span class="sym num">Gross = P × C</span>
         <span class="note">كل التذاكر بنفس السعر، وما فيش خصومات.</span>
     </div>
     <div class="row">
         <span class="name">2. الـPV الإجمالي</span>
-        <span class="words">الـPV للتذكرة × عدد التذاكر</span>
-        <span class="sym num">PV = V × S</span>
-        <span class="note">النقطة بدولار واحد، وبتتحسب على كل تذكرة اتباعت.</span>
+        <span class="words">الـPV للتذكرة × عدد الكراسي</span>
+        <span class="sym num">PV = V × C</span>
+        <span class="note">النقطة بدولار واحد، وبتتحسب على كل كرسي.</span>
     </div>
     <div class="row">
         <span class="name">3. رسوم المنصة</span>
@@ -119,9 +118,9 @@
     </div>
     <div class="row">
         <span class="name">7. صافي التذكرة</span>
-        <span class="words">الصافي ÷ عدد التذاكر</span>
-        <span class="sym num">Net / S</span>
-        <span class="note">لو عدد التذاكر صفر، مفيش رقم.</span>
+        <span class="words">الصافي ÷ عدد الكراسي</span>
+        <span class="sym num">Net / C</span>
+        <span class="note">لو عدد الكراسي صفر، مفيش رقم.</span>
     </div>
     <div class="row">
         <span class="name">8. الهامش</span>
@@ -137,9 +136,9 @@
     </div>
     <div class="row">
         <span class="name">10. أقل سعر تذكرة</span>
-        <span class="words">(منصرفاتك + الـPV الكلي) ÷ (عدد التذاكر بعد الـ5%)</span>
-        <span class="sym num">(E + V × S) / (0.95 × S)</span>
-        <span class="note">عند نفس عدد التذاكر المتوقع، ومش حاسبة استرداد.</span>
+        <span class="words">(منصرفاتك + الـPV الكلي) ÷ (عدد الكراسي بعد الـ5%)</span>
+        <span class="sym num">(E + V × C) / (0.95 × C)</span>
+        <span class="note">عند عدد الكراسي المتاحة، ومش حاسبة استرداد.</span>
     </div>
     <div class="row">
         <span class="name">11. شريط التوزيع</span>
