@@ -64,26 +64,27 @@
 
     <section class="block">
         <h2 class="section-title">التذاكر</h2>
-        <p class="meta-line">الكراسي المتاحة هي الهدف: الحساب بيمشي على إنها كلها هتتباع.</p>
-        <div class="fields">
+        <p class="meta-line">لكل نوع سعر وPV ثابتان. أدخل عدد التذاكر المتوقع بيعه من كل نوع.</p>
+        <div class="fields ticket-fields">
             <label class="field">
-                <span class="field-label">سعر التذكرة</span>
+                <span class="field-label">الورشة <small class="ticket-meta">20 دولار · 15 PV</small></span>
                 <span class="field-box">
-                    <input id="price" type="number" inputmode="decimal" min="0" step="0.5" value="" placeholder="20" aria-label="سعر التذكرة بالدولار">
+                    <input id="countWorkshop" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="عدد" aria-label="عدد تذاكر الورشة المتوقع">
+                    <span class="unit">تذكرة</span>
                 </span>
             </label>
             <label class="field">
-                <span class="field-label">الكراسي المتاحة</span>
+                <span class="field-label">الشركاء <small class="ticket-meta">10 دولار · 5 PV</small></span>
                 <span class="field-box">
-                    <input id="seats" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="30" aria-label="عدد الكراسي المتاحة">
-                    <span class="unit">كرسي</span>
+                    <input id="countPartners" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="عدد" aria-label="عدد تذاكر الشركاء المتوقع">
+                    <span class="unit">تذكرة</span>
                 </span>
             </label>
             <label class="field">
-                <span class="field-label">الـPV للتذكرة</span>
+                <span class="field-label">التسجيل المبكر <small class="ticket-meta">12 دولار · 7 PV</small></span>
                 <span class="field-box">
-                    <input id="pv" type="number" inputmode="decimal" min="0" step="0.5" value="" placeholder="2" aria-label="الـPV لكل تذكرة">
-                    <span class="unit">نقطة</span>
+                    <input id="countEarly" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="عدد" aria-label="عدد تذاكر التسجيل المبكر المتوقع">
+                    <span class="unit">تذكرة</span>
                 </span>
             </label>
         </div>
