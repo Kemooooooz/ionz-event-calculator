@@ -44,11 +44,9 @@
         dockCur: document.getElementById('dockCur'),
         sheetHead: document.getElementById('sheetHead'),
         sheetBody: document.getElementById('sheetBody'),
-        ticketCounts: [
-            document.getElementById('countWorkshop'),
-            document.getElementById('countPartners'),
-            document.getElementById('countEarly')
-        ],
+        price: document.getElementById('price'),
+        seats: document.getElementById('seats'),
+        pv: document.getElementById('pv'),
         net: document.getElementById('net'),
         netWrap: document.getElementById('netWrap'),
         perTicket: document.getElementById('perTicket'),
@@ -197,37 +195,26 @@
     }
 
     function compute() {
-        var quantities = el.ticketCounts.map(function (input) { return Math.floor(num(input)); });
-        var totalTickets = 0;
-        var sales = 0;
-        var pvCost = 0;
-        var ticketTypes = [
-            { name: 'الورشة', price: 20, pv: 15 },
-            { name: 'الشركاء', price: 10, pv: 5 },
-            { name: 'التسجيل المبكر', price: 12, pv: 7 }
-        ];
-        ticketTypes.forEach(function (ticket, index) {
-            var quantity = quantities[index];
-            totalTickets += quantity;
-            sales += quantity * ticket.price;
-            pvCost += quantity * ticket.pv * PV_PRICE;
-        });
-
+        var price = num(el.price);
+        // The available seats are the target: every seat counts as a ticket sold.
+        var seats = num(el.seats);
+        var pv = num(el.pv);
         var spent = spentTotal();
+
+        var sales = seats * price;
+        var pvCost = pv * PV_PRICE * seats;
         var fee = FEE * sales;
         var platform = pvCost + fee;
         var net = sales - platform - spent;
-        var perSeat = totalTickets > 0 ? net / totalTickets : 0;
+        var perSeat = seats > 0 ? net / seats : 0;
         var margin = sales > 0 ? (net / sales) * 100 : 0;
-        var unit = totalTickets > 0 ? (sales - platform) / totalTickets : 0;
+
+        var unit = price * (1 - FEE) - pv * PV_PRICE;
         var beTickets = unit > 0 ? Math.ceil(spent / unit) : Infinity;
-        var bePrice = totalTickets > 0 ? (spent + pvCost) / (totalTickets * (1 - FEE)) : null;
+        var bePrice = seats > 0 ? (spent + seats * pv * PV_PRICE) / (seats * (1 - FEE)) : null;
 
         var hasExpenses = spend[type].manual || spend[type].rows.length > 0;
-        var ready = totalTickets > 0;
-        var countsSummary = ticketTypes.map(function (ticket, index) {
-            return ticket.name + ': ' + quantities[index];
-        }).join(' · ');
+        var ready = price > 0 && seats > 0;
 
         if (!ready) {
             // Blank page: show dashes and a prompt, never a zero and never a warning.
@@ -239,7 +226,9 @@
             el.beUnit.hidden = true;
             el.hero.className = 'hero is-blank';
             el.netWrap.className = 'hero-value';
-            el.perTicket.textContent = 'أدخل عدد التذاكر المتوقع';
+            el.perTicket.textContent = price > 0
+                ? 'حط عدد الكراسي المتاحة'
+                : (seats > 0 ? 'حط سعر التذكرة' : 'حط سعر التذكرة وعدد الكراسي المتاحة');
             el.gross.textContent = '—';
             el.grossSub.textContent = '';
             el.platform.textContent = '—';
@@ -252,9 +241,9 @@
             el.perSeat.textContent = '—';
             el.perSeatSub.textContent = '';
             el.beTickets.textContent = '—';
-            el.beSub.textContent = 'أدخل عدد التذاكر المتوقع';
+            el.beSub.textContent = price > 0 ? 'حدد عدد الكراسي الأول' : 'محتاج سعر التذكرة الأول';
             el.bePrice.textContent = '—';
-            el.bePriceSub.textContent = 'أدخل عدد التذاكر المتوقع';
+            el.bePriceSub.textContent = 'حدد عدد الكراسي الأول';
             el.dockSub.textContent = '';
             el.warn.textContent = '';
             el.warn.hidden = true;
@@ -280,10 +269,13 @@
 
         el.hero.className = net < 0 ? 'hero is-negative' : 'hero';
         el.netWrap.className = 'hero-value';
-        el.perTicket.textContent = money(perSeat) + ' دولار للتذكرة، و' + pct(margin) + '% هامش';
+
+        el.perTicket.textContent = seats > 0
+            ? money(perSeat) + ' دولار للتذكرة، و' + pct(margin) + '% هامش'
+            : 'حدد عدد الكراسي المتاحة';
 
         el.gross.textContent = money(sales);
-        el.grossSub.textContent = totalTickets + ' تذكرة متوقعة (' + countsSummary + ')';
+        el.grossSub.textContent = seats + ' كرسي × ' + money(price) + ' دولار';
 
         el.platform.textContent = money(platform);
         el.platformSub.textContent = 'PV ' + money(pvCost) + ' + 5% ' + money(fee);
@@ -300,15 +292,15 @@
 
         el.beTickets.textContent = isFinite(beTickets) ? beTickets : '—';
         el.beSub.textContent = isFinite(beTickets)
-            ? (beTickets <= totalTickets
-                ? 'من أصل ' + totalTickets + ' تذكرة متوقعة'
-                : 'أكتر من العدد المتوقع (' + totalTickets + ' تذكرة)')
-            : 'متوسط المساهمة بعد المنصة صفر أو أقل';
+            ? (beTickets <= seats
+                ? 'من أصل ' + seats + ' كرسي'
+                : 'أكتر من الـ' + seats + ' كرسي المتاحين')
+            : 'التذكرة ما بتغطي حق المنصة';
 
         el.bePrice.textContent = bePrice === null ? '—' : money(bePrice);
         el.bePriceSub.textContent = bePrice === null
-            ? 'أدخل عدد التذاكر المتوقع'
-            : 'متوسط السعر المطلوب بنفس توزيع الأنواع (' + totalTickets + ' تذكرة)';
+            ? 'حدد عدد الكراسي الأول'
+            : 'لو الكراسي كلها اتباعت (' + seats + ')';
 
         el.perSeat.textContent = money(perSeat);
         el.perSeatSub.textContent = 'صافي كل تذكرة بعد كل شي';
@@ -317,11 +309,11 @@
 
         var warn = '';
         if (unit <= 0) {
-            warn = 'متوسط مساهمة التذاكر بعد الـPV والـ5% صفر أو سالب، مافي تعادل بنفس التوزيع.';
+            warn = 'بعد الـPV والـ5% التذكرة ما بتغطي نفسها. زوّد السعر أو قلّل الـPV.';
         } else if (net < 0) {
-            warn = 'الصافي سالب عند عدد التذاكر المتوقع (' + totalTickets + '). محتاج ' + beTickets + ' تذكرة عشان تغطي.';
-        } else if (isFinite(beTickets) && beTickets > totalTickets) {
-            warn = 'نقطة التعادل ' + beTickets + ' تذكرة، وده أكتر من العدد المتوقع (' + totalTickets + ').';
+            warn = 'الصافي سالب حتى لو بعت الكراسي كلها (' + seats + '). محتاج ' + beTickets + ' تذكرة عشان تغطي.';
+        } else if (isFinite(beTickets) && beTickets > seats) {
+            warn = 'نقطة التعادل ' + beTickets + ' تذكرة، وده أكتر من الكراسي المتاحة (' + seats + ').';
         }
         var changed = el.warn.textContent !== warn;
         el.warn.textContent = warn;
@@ -409,7 +401,8 @@
         if (cleared) renderExpenses(false);
         compute();
     });
-    el.ticketCounts.forEach(function (input) {
+
+    [el.price, el.seats, el.pv].forEach(function (input) {
         input.addEventListener('input', compute);
     });
 
